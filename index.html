@@ -7,449 +7,312 @@
 <style>
   html,body{margin:0;padding:0;height:100%;background:#1e1a24;overflow:hidden;font-family:system-ui;}
   canvas{display:block;width:100vw;height:100vh;touch-action:none;}
-  #msg{position:fixed;left:50%;bottom:2%;transform:translateX(-50%);color:#f3d7b3;font-size:1rem;pointer-events:none;text-align:center;transition:opacity .5s;}
-  #overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(20,15,25,0.9);z-index:10;}
-  #overlay.show{display:flex;}
-  #endingPanel{background:#2a2433;border-radius:16px;padding:2rem;max-width:90vw;max-height:80vh;overflow-y:auto;color:#f3d7b3;text-align:center;box-shadow:0 0 40px rgba(0,0,0,0.6);}
-  #endingPanel h2{margin-top:0;}
-  #endingLog{text-align:left;font-style:italic;margin:1rem 0;}
-  #endingLog p{margin:0.5rem 0;}
-  #restartBtn{margin-top:1.5rem;padding:0.75rem 1.5rem;font-size:1.1rem;border:none;border-radius:50px;background:#d9a441;color:#1e1a24;cursor:pointer;}
-  #restartBtn:hover{background:#e5b95c;}
+  #msg{position:fixed;left:50%;bottom:2%;transform:translateX(-50%);color:#f3d7b3;font-size:1rem;pointer-events:none;text-align:center;}
 </style>
 </head>
 <body>
 <canvas id='game'></canvas>
-<div id='msg'>Tap left/right, drag, or arrow keys to nudge Gerald's marshmallow into a mug</div>
-<div id='overlay'>
-  <div id='endingPanel'>
-    <h2>The Night Winds Down</h2>
-    <div id='endingContent'></div>
-    <button id='restartBtn'>Start the Night Over</button>
-  </div>
-</div>
-<script type="module">
-import { createInitialState, nudge, update, startNewNight, MUG_COUNT } from './src/rules.js';
+<div id='msg'>Tap left/right or arrow keys to nudge Gerald's marshmallow into the mug</div>
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const msgEl = document.getElementById('msg');
+  let w = window.innerWidth;
+  let h = window.innerHeight;
+  let geraldScale = 1;
+  function resize(){
+    const prevW = w, prevH = h;
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+    geraldScale = Math.max(0.5, Math.min(1.5, Math.min(w, h) / 600));
+    const sx = prevW ? w / prevW : 1;
+    const sy = prevH ? h / prevH : 1;
+    gerald.baseX *= sx;
+    gerald.y *= sy;
+    mm.x *= sx;
+    mm.y *= sy;
+    mm.radius = Math.min(w * 0.04, 28);
+    mug.x *= sx;
+    mug.y *= sy;
+    mug.w = Math.min(w * 0.25, 140);
+    mug.h = Math.min(h * 0.12, 70);
+    mm.x = Math.max(mm.radius, Math.min(w - mm.radius, mm.x));
+    mm.y = Math.max(mm.radius, Math.min(h - mm.radius, mm.y));
+  }
+  window.addEventListener('resize', resize);
 
-const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
-const msgEl = document.getElementById('msg');
-const overlay = document.getElementById('overlay');
-const endingContent = document.getElementById('endingContent');
-const restartBtn = document.getElementById('restartBtn');
-let w, h;
-function resize(){
-  w = canvas.width = window.innerWidth;
-  h = canvas.height = window.innerHeight;
-  initRain();
-}
-resize();
-window.addEventListener('resize', resize);
+  if (!ctx.roundRect) {
+    ctx.roundRect = function(x, y, width, height, radius) {
+      const r = Math.min(radius, width / 2, height / 2);
+      this.moveTo(x + r, y);
+      this.lineTo(x + width - r, y);
+      this.arcTo(x + width, y, x + width, y + r, r);
+      this.lineTo(x + width, y + height - r);
+      this.arcTo(x + width, y + height, x + width - r, y + height, r);
+      this.lineTo(x + r, y + height);
+      this.arcTo(x, y + height, x, y + height - r, r);
+      this.lineTo(x, y + r);
+      this.arcTo(x, y, x + r, y, r);
+      return this;
+    };
+  }
 
-if (!ctx.roundRect) {
-  ctx.roundRect = function(x, y, width, height, radius) {
-    const r = Math.min(radius, width / 2, height / 2);
-    this.moveTo(x + r, y);
-    this.lineTo(x + width - r, y);
-    this.arcTo(x + width, y, x + width, y + r, r);
-    this.lineTo(x + width, y + height - r);
-    this.arcTo(x + width, y + height, x + width - r, y + height, r);
-    this.lineTo(x + r, y + height);
-    this.arcTo(x, y + height, x, y + height - r, r);
-    this.lineTo(x, y + r);
-    this.arcTo(x, y, x + r, y, r);
-    return this;
+  let audioCtx = null;
+  function ensureAudio(){
+    if (!audioCtx) {
+      try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function blip(freq=440, dur=0.05, type='square', vol=0.2){
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(freq*1.5, audioCtx.currentTime + dur);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  }
+
+  const gerald = {
+    baseX: w/2,
+    y: h*0.2,
+    wobble: 0,
+    lastNudge: 0
   };
-}
+  const mm = {
+    x: w/2,
+    y: h*0.55,
+    vy: 0,
+    radius: Math.min(w*0.04, 28),
+    active: true,
+    gravity: 0.15,
+    nudgeForce: 2.2,
+  };
+  const mug = {
+    x: w/2,
+    y: h*0.75,
+    w: Math.min(w*0.25, 140),
+    h: Math.min(h*0.12, 70),
+  };
 
-let audioCtx = null;
-function ensureAudio(){
-  if (!audioCtx) {
-    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+  resize();
+
+  function resetMarshmallow(){
+    mm.x = w/2;
+    mm.y = h*0.5;
+    mm.vy = 0;
+    mm.active = true;
   }
-  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-}
-function blip(freq=440, dur=0.05, type='square', vol=0.2){
-  if (!audioCtx) return;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-  osc.frequency.exponentialRampToValueAtTime(freq*1.5, audioCtx.currentTime + dur);
-  gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  osc.start();
-  osc.stop(audioCtx.currentTime + dur);
-}
 
-let state = createInitialState();
-let endingStep = 0;
-let endingInitialized = false;
-let lastTime = performance.now();
-let rainDrops = [];
-function initRain(){
-  rainDrops = [];
-  const count = Math.floor(w * h / 15000);
-  for (let i = 0; i < count; i++) {
-    rainDrops.push({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      speed: 2 + Math.random() * 4,
-      len: 5 + Math.random() * 10,
-    });
+  function nudge(direction, amount=1){
+    if (!mm.active) return;
+    ensureAudio();
+    mm.x += direction * mm.nudgeForce * 8 * amount;
+    mm.vy -= 1.2 * amount;
+    gerald.wobble += direction * 2 * amount;
+    gerald.lastNudge = Date.now();
+    blip(720, 0.03, 'square', 0.15);
   }
-}
-function updateRain(dt){
-  const intensity = state.phase === 'won' && endingStep >= 1 ? Math.max(0.1, 1 - (performance.now() - graveyardMoment) / 5000) : 1;
-  for (const drop of rainDrops) {
-    drop.y += drop.speed * dt * 60 * intensity;
-    if (drop.y > h) drop.y -= h;
+
+  function catchMarshmallow(){
+    if (!mm.active) return;
+    mm.active = false;
+    blip(880, 0.09, 'sine', 0.25);
+    msgEl.textContent = 'Caught! Gerald bows. Poke to nudge another one.';
+    setTimeout(() => { resetMarshmallow(); }, 800);
   }
-}
-let graveyardMoment = 0;
-let readingCancel = false;
 
-const mugPositions = [0.25, 0.5, 0.75];
+  function spillMarshmallow(){
+    if (!mm.active) return;
+    mm.active = false;
+    blip(180, 0.2, 'sawtooth', 0.2);
+    msgEl.textContent = 'Spill! The butler silently judges.';
+    setTimeout(() => { resetMarshmallow(); }, 800);
+  }
 
-function resetGame(){
-  readingCancel = true;
-  startNewNight(state);
-  endingStep = 0;
-  endingInitialized = false;
-  overlay.classList.remove('show');
-  msgEl.textContent = 'Tap, drag, or arrow keys to nudge Gerald\'s marshmallow into a mug';
-}
-
-restartBtn.addEventListener('click', resetGame);
-
-function beginEnding(){
-  if (endingInitialized) return;
-  endingInitialized = true;
-  endingStep = 1;
-  graveyardMoment = performance.now();
-  overlay.classList.add('show');
-  updateEndingDisplay();
-}
-
-function updateEndingDisplay(){
-  if (endingStep === 1) {
-    endingContent.innerHTML = '<p>The storm winds down as the final mug is served. Gerald straightens his bow tie and gives a deep, dignified bow.</p>';
-  } else if (endingStep === 2) {
-    const spilled = state.incidents.length;
-    endingContent.innerHTML = `<p>The marshmallow graveyard receives a moment of silence. ${spilled} marshmallow${spilled === 1 ? '' : 's'} lost in the line of duty.</p>`;
-  } else if (endingStep === 3) {
-    endingContent.innerHTML = '';
-    readingCancel = false;
-    readLogAloud(endingContent, state.incidents, () => {
-      if (!readingCancel) {
-        endingStep = 4;
-        updateEndingDisplay();
+  function update(){
+    if (!mm.active) return;
+    mm.vy += mm.gravity;
+    mm.y += mm.vy;
+    if (mm.x < mm.radius) { mm.x = mm.radius; }
+    if (mm.x > w - mm.radius) { mm.x = w - mm.radius; }
+    const mugTop = mug.y - mug.h/2;
+    if (mm.y + mm.radius >= mugTop && mm.y - mm.radius <= mugTop + 10) {
+      if (Math.abs(mm.x - mug.x) < mug.w/2) {
+        catchMarshmallow();
+      } else {
+        spillMarshmallow();
       }
-    });
-  } else if (endingStep === 4) {
-    endingContent.innerHTML = `<p><strong>Joint Jar Report</strong></p><p>Credits in jar: ${state.jointJar}</p>`;
-  }
-}
-
-function readLogAloud(container, incidents, onComplete) {
-  container.innerHTML = '';
-  const lines = [];
-  lines.push('Closing Incident Log');
-  if (incidents.length === 0) {
-    lines.push('No incidents. A flawless evening.');
-  } else {
-    incidents.forEach(inc => {
-      lines.push(`#${inc.id}: ${inc.description} — Sorries: ${inc.sorries}`);
-    });
-  }
-  const ps = lines.map(() => {
-    const p = document.createElement('p');
-    p.style.margin = '0.5rem 0';
-    container.appendChild(p);
-    return p;
-  });
-  let lineIdx = 0, charIdx = 0;
-  function typeLine(){
-    if (readingCancel) return;
-    if (lineIdx >= lines.length) {
-      if (onComplete) onComplete();
-      return;
     }
-    const p = ps[lineIdx];
-    const full = lines[lineIdx];
-    if (charIdx < full.length) {
-      p.textContent += full[charIdx];
-      if (full[charIdx] !== ' ') blip(320 + Math.random()*120, 0.03, 'sine', 0.12);
-      charIdx++;
-      setTimeout(typeLine, 28);
-    } else {
-      lineIdx++;
-      charIdx = 0;
-      setTimeout(typeLine, 400);
+    if (mm.y - mm.radius > h) {
+      spillMarshmallow();
+    }
+    const now = Date.now();
+    if (now - gerald.lastNudge > 300) {
+      gerald.wobble *= 0.95;
     }
   }
-  typeLine();
-}
 
-function drawMug(posX, posY, mugW, mugH, filled){
-  const mx = posX * w;
-  const my = posY * h;
-  ctx.save();
-  ctx.translate(mx, my);
-  ctx.strokeStyle = '#5a4d63';
-  ctx.lineWidth = 8;
-  ctx.beginPath();
-  ctx.arc(mugW/2, 0, mugW*0.35, -Math.PI/2, Math.PI/2);
-  ctx.stroke();
-  ctx.fillStyle = '#7a6c85';
-  ctx.beginPath();
-  ctx.roundRect(-mugW/2, -mugH/2, mugW, mugH, 8);
-  ctx.fill();
-  ctx.fillStyle = filled ? '#4a2c1a' : '#3e2a1e';
-  ctx.beginPath();
-  ctx.roundRect(-mugW/2+6, -mugH/2+4, mugW-12, mugH-8, 5);
-  ctx.fill();
-  ctx.restore();
-}
-
-function drawGerald(){
-  const cx = w/2 + Math.sin(performance.now()/400)*2 + state.geraldWobble * 2;
-  const cy = h*0.18 + Math.abs(Math.sin(performance.now()/300))*3;
-  ctx.save();
-  ctx.translate(cx, cy);
-  if (state.phase === 'won' && endingStep >= 1) {
-    ctx.rotate(-0.5);
-  } else {
-    ctx.rotate(Math.sin(performance.now()/300)*0.05 + state.geraldWobble*0.01);
-  }
-  ctx.fillStyle = '#4b3a52';
-  ctx.beginPath();
-  ctx.roundRect(-30, -40, 60, 80, 12);
-  ctx.fill();
-  ctx.fillStyle = '#d9a441';
-  ctx.beginPath();
-  ctx.arc(-8, 2, 6, 0, Math.PI*2);
-  ctx.arc(8, 2, 6, 0, Math.PI*2);
-  ctx.fill();
-  ctx.fillRect(-4, -2, 8, 4);
-  ctx.fillStyle = '#d8c3a5';
-  ctx.beginPath();
-  ctx.arc(0, -52, 26, 0, Math.PI*2);
-  ctx.fill();
-  ctx.fillStyle = '#2d2733';
-  ctx.fillRect(-22, -80, 44, 10);
-  ctx.fillRect(-12, -100, 24, 20);
-  ctx.fillStyle = '#1e1a24';
-  ctx.beginPath();
-  ctx.arc(-10, -55, 3, 0, Math.PI*2);
-  ctx.arc(10, -55, 3, 0, Math.PI*2);
-  ctx.fill();
-  ctx.strokeStyle = '#1e1a24';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(-12, -46);
-  ctx.quadraticCurveTo(0, -42, 12, -46);
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawMarshmallow(){
-  if (!state.marshmallow.active) return;
-  const r = Math.min(w*0.03, 20);
-  const mmx = state.marshmallow.x * w;
-  const mmy = state.marshmallow.y * h;
-  ctx.save();
-  ctx.translate(mmx, mmy);
-  ctx.rotate(Math.sin(performance.now()/200)*0.05);
-  ctx.fillStyle = '#f5ead4';
-  ctx.beginPath();
-  ctx.roundRect(-r, -r*0.7, r*2, r*1.4, 4);
-  ctx.fill();
-  ctx.fillStyle = '#1e1a24';
-  ctx.beginPath();
-  ctx.arc(-r*0.3, -r*0.1, r*0.12, 0, Math.PI*2);
-  ctx.arc(r*0.3, -r*0.1, r*0.12, 0, Math.PI*2);
-  ctx.fill();
-  ctx.strokeStyle = '#1e1a24';
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(-r*0.3, r*0.25);
-  ctx.quadraticCurveTo(0, r*0.4, r*0.3, r*0.25);
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawIncidentLog(){
-  if (state.incidents.length === 0) return;
-  ctx.save();
-  ctx.fillStyle = 'rgba(255,255,255,0.8)';
-  ctx.font = '14px monospace';
-  ctx.textAlign = 'left';
-  const startX = 10;
-  let y = h - 20;
-  state.incidents.forEach(inc => {
-    ctx.fillText(`#${inc.id} ${inc.description} — Sorries: ${inc.sorries}`, startX, y);
-    y -= 16;
-  });
-  ctx.restore();
-}
-
-function drawRain(){
-  const intensity = state.phase === 'won' && endingStep >= 1 ? Math.max(0.1, 1 - (performance.now() - graveyardMoment) / 5000) : 1;
-  ctx.save();
-  ctx.strokeStyle = `rgba(180,200,255,${0.2 * intensity})`;
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (const drop of rainDrops) {
-    ctx.moveTo(drop.x, drop.y);
-    ctx.lineTo(drop.x - 1, drop.y - drop.len);
-  }
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawGraveyard(){
-  const markerCount = Math.min(state.incidents.length, 5);
-  if (markerCount === 0) return;
-  const baseY = h * 0.85;
-  const centerX = w/2;
-  const spacing = Math.min(w * 0.08, 40);
-  ctx.save();
-  ctx.fillStyle = 'rgba(230,210,190,0.8)';
-  for (let i = 0; i < markerCount; i++) {
-    const x = centerX + (i - (markerCount-1)/2) * spacing;
-    const y = baseY - Math.abs(Math.sin(i * 2.1)) * 8;
+  function drawGerald(){
+    const cx = gerald.baseX + Math.sin(performance.now()/400)*2 + gerald.wobble;
+    const cy = gerald.y + Math.abs(Math.sin(performance.now()/300))*3;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(geraldScale, geraldScale);
+    ctx.rotate(Math.sin(performance.now()/300)*0.05 + gerald.wobble*0.01);
+    ctx.fillStyle = '#4b3a52';
     ctx.beginPath();
-    ctx.roundRect(x - 6, y - 12, 12, 18, 2);
+    ctx.roundRect(-30, -40, 60, 80, 12);
     ctx.fill();
-    ctx.fillRect(x - 1, y - 6, 2, 6);
+    ctx.fillStyle = '#d9a441';
+    ctx.beginPath();
+    ctx.arc(-8, 2, 6, 0, Math.PI*2);
+    ctx.arc(8, 2, 6, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillRect(-4, -2, 8, 4);
+    ctx.fillStyle = '#d8c3a5';
+    ctx.beginPath();
+    ctx.arc(0, -52, 26, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#2d2733';
+    ctx.fillRect(-22, -80, 44, 10);
+    ctx.fillRect(-12, -100, 24, 20);
+    ctx.fillStyle = '#1e1a24';
+    ctx.beginPath();
+    ctx.arc(-10, -55, 3, 0, Math.PI*2);
+    ctx.arc(10, -55, 3, 0, Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle = '#1e1a24';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-12, -46);
+    ctx.quadraticCurveTo(0, -42, 12, -46);
+    ctx.stroke();
+    ctx.restore();
   }
-  ctx.restore();
-}
 
-function drawJointJar(){
-  ctx.save();
-  ctx.fillStyle = 'rgba(255,255,255,0.8)';
-  ctx.font = '16px monospace';
-  ctx.textAlign = 'right';
-  ctx.fillText(`Jar: ${state.jointJar}`, w - 10, 30);
-  ctx.restore();
-}
+  function drawMug(){
+    const mw = mug.w, mh = mug.h, mx = mug.x, my = mug.y;
+    ctx.save();
+    ctx.translate(mx, my);
+    ctx.strokeStyle = '#5a4d63';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.arc(mw/2, 0, mw*0.35, -Math.PI/2, Math.PI/2);
+    ctx.stroke();
+    ctx.fillStyle = '#7a6c85';
+    ctx.beginPath();
+    ctx.roundRect(-mw/2, -mh/2, mw, mh, 8);
+    ctx.fill();
+    ctx.fillStyle = '#3e2a1e';
+    ctx.beginPath();
+    ctx.roundRect(-mw/2+6, -mh/2+4, mw-12, mh-8, 5);
+    ctx.fill();
+    ctx.restore();
+  }
 
-function draw(){
-  ctx.clearRect(0,0,w,h);
-  const grad = ctx.createLinearGradient(0,0,0,h);
-  if (state.phase === 'won' && endingStep >= 1) {
-    grad.addColorStop(0,'#4a4458');
-    grad.addColorStop(1,'#2a2533');
-  } else {
+  function drawMarshmallow(){
+    if (!mm.active) return;
+    const r = mm.radius;
+    ctx.save();
+    ctx.translate(mm.x, mm.y);
+    ctx.rotate(Math.sin(performance.now()/200)*0.05);
+    ctx.fillStyle = '#f5ead4';
+    ctx.beginPath();
+    ctx.roundRect(-r, -r*0.7, r*2, r*1.4, 4);
+    ctx.fill();
+    ctx.fillStyle = '#1e1a24';
+    ctx.beginPath();
+    ctx.arc(-r*0.3, -r*0.1, r*0.12, 0, Math.PI*2);
+    ctx.arc(r*0.3, -r*0.1, r*0.12, 0, Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle = '#1e1a24';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-r*0.3, r*0.25);
+    ctx.quadraticCurveTo(0, r*0.4, r*0.3, r*0.25);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    const grad = ctx.createLinearGradient(0,0,0,h);
     grad.addColorStop(0,'#2a2433');
     grad.addColorStop(1,'#1a1622');
-  }
-  ctx.fillStyle = grad;
-  ctx.fillRect(0,0,w,h);
-  drawRain();
-  if (endingInitialized && endingStep === 2) {
-    drawGraveyard();
-  }
-  drawGerald();
-  const mugW = Math.min(w*0.18, 120);
-  const mugH = Math.min(h*0.1, 60);
-  const mugY = 0.75;
-  mugPositions.forEach((posX, idx) => {
-    drawMug(posX, mugY, mugW, mugH, state.mugs[idx]);
-  });
-  drawMarshmallow();
-  drawIncidentLog();
-  drawJointJar();
-  if (state.phase === 'won' && !endingInitialized) {
-    beginEnding();
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,0,w,h);
+    drawGerald();
+    drawMug();
+    drawMarshmallow();
+    update();
+    requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
-}
-requestAnimationFrame(draw);
 
-function updateGame(now){
-  const dt = Math.min((now - lastTime) / 1000, 0.1);
-  lastTime = now;
-  updateRain(dt);
-  if (state.phase === 'playing') {
-    update(state, dt);
-    if (state.phase === 'won') {
-      state.marshmallow.active = false;
-      beginEnding();
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { nudge(-1); e.preventDefault(); }
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { nudge(1); e.preventDefault(); }
+    if (e.key === ' ') { nudge(0); }
+  });
+
+  let pointerActive = false;
+  let lastPointerX = 0;
+  let lastPointerY = 0;
+  let pointerDragged = false;
+  const DRAG_START = 6;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    ensureAudio();
+    pointerActive = true;
+    pointerDragged = false;
+    lastPointerX = e.clientX;
+    lastPointerY = e.clientY;
+    if (canvas.setPointerCapture) {
+      try { canvas.setPointerCapture(e.pointerId); } catch(err) {}
     }
-  }
-  if (endingInitialized) {
-    if (endingStep === 1 && performance.now() - graveyardMoment > 2000) {
-      endingStep = 2;
-      graveyardMoment = performance.now();
-      updateEndingDisplay();
-    } else if (endingStep === 2 && performance.now() - graveyardMoment > 3000) {
-      endingStep = 3;
-      graveyardMoment = performance.now();
-      updateEndingDisplay();
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!pointerActive) return;
+    const dx = e.clientX - lastPointerX;
+    const dy = e.clientY - lastPointerY;
+    if (Math.abs(dx) > DRAG_START || Math.abs(dy) > DRAG_START) {
+      pointerDragged = true;
+      if (Math.abs(dx) > 0) {
+        const amount = Math.min(Math.abs(dx) / 20, 1.5);
+        nudge(Math.sign(dx), amount);
+      }
+      lastPointerX = e.clientX;
+      lastPointerY = e.clientY;
     }
-  }
-}
+  });
 
-function animate(){
-  const now = performance.now();
-  updateGame(now);
-  draw();
-  requestAnimationFrame(animate);
-}
-requestAnimationFrame(animate);
-
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { nudge(state, -1); e.preventDefault(); }
-  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { nudge(state, 1); e.preventDefault(); }
-  if (e.key === ' ') { nudge(state, 0); e.preventDefault(); }
-});
-
-let pointerStartX = 0, pointerStartY = 0, pointerStartTime = 0, potentialTap = false, dragging = false;
-canvas.addEventListener('pointerdown', (e) => {
-  e.preventDefault();
-  ensureAudio();
-  pointerStartX = e.clientX;
-  pointerStartY = e.clientY;
-  pointerStartTime = performance.now();
-  potentialTap = true;
-  dragging = false;
-});
-canvas.addEventListener('pointermove', (e) => {
-  if (!potentialTap && !dragging) return;
-  const dx = e.clientX - pointerStartX;
-  const dy = e.clientY - pointerStartY;
-  const dist = Math.hypot(dx, dy);
-  if (dist > 20) {
-    potentialTap = false;
-    dragging = true;
-    if (Math.abs(dx) > 5) {
-      const dir = dx > 0 ? 1 : -1;
-      nudge(state, dir);
-      pointerStartX = e.clientX;
-      pointerStartY = e.clientY;
-      blip(720, 0.03, 'square', 0.15);
+  canvas.addEventListener('pointerup', (e) => {
+    if (!pointerActive) return;
+    pointerActive = false;
+    if (!pointerDragged) {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      if (x < w/2) nudge(-1);
+      else nudge(1);
     }
-  }
-});
-canvas.addEventListener('pointerup', (e) => {
-  if (potentialTap) {
-    const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    if (x < w/2) nudge(state, -1);
-    else nudge(state, 1);
-  }
-  potentialTap = false;
-  dragging = false;
-});
-canvas.addEventListener('pointercancel', () => {
-  potentialTap = false;
-  dragging = false;
-});
+  });
+
+  canvas.addEventListener('pointercancel', () => {
+    pointerActive = false;
+    pointerDragged = false;
+  });
+})();
 </script>
 </body>
 </html>

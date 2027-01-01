@@ -1,86 +1,143 @@
-export const MUG_COUNT = 3;
+export const TIP_THRESHOLD = 6;
+export const GRAVITY = 0.15;
+export const NUDGE_FORCE = 8;
+export const CATCH_WINDOW = 10;
+export const MAX_WOBBLE = 12;
 
-export function createInitialState() {
+const INCIDENT_NAMES = [
+  'The Great Cocoa Splash',
+  'The Gravity Betrayal',
+  'The Side-Eye of the Butler',
+  'The Overboard Marshmallow',
+  'The Tray Uprising',
+  'The Soggy Apology'
+];
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+export function createGameState(width, height) {
+  const radius = Math.min(width * 0.04, 28);
+  const mugW = Math.min(width * 0.25, 140);
+  const mugH = Math.min(height * 0.12, 70);
+  const mugX = width / 2;
+  const mugY = height * 0.75;
+  const tower = [];
+  for (let i = 0; i < 3; i++) {
+    tower.push({
+      x: mugX,
+      y: mugY - mugH / 2 - radius * 1.5 - i * radius * 1.5,
+    });
+  }
   return {
-    mugs: Array(MUG_COUNT).fill(false),
-    marshmallow: {
-      x: 0.5,
-      y: 0,
-      vy: 0,
-      active: true,
-    },
-    geraldWobble: 0,
+    width,
+    height,
+    radius,
+    gerald: { x: width / 2, y: height * 0.2, wobble: 0, lastNudge: 0 },
+    towerTilt: 0,
+    tower,
+    totalMarshmallows: tower.length,
+    falling: null,
+    mug: { x: mugX, y: mugY, w: mugW, h: mugH },
     incidents: [],
+    catches: 0,
+    spills: 0,
     phase: 'playing',
-    lastMugServed: null,
-    jointJar: 0,
     time: 0,
+    nextIncidentId: 1,
   };
 }
 
-export function nudge(state, direction) {
-  if (state.phase !== 'playing' || !state.marshmallow.active) return;
-  state.marshmallow.x = Math.max(0.05, Math.min(0.95, state.marshmallow.x + direction * 0.08));
-  state.marshmallow.vy = Math.min(state.marshmallow.vy, -1.2);
-  state.geraldWobble += direction * 2;
-}
-
-export function update(state, dt) {
+export function nudge(state, direction, time = state.time) {
   if (state.phase !== 'playing') return false;
-  const mm = state.marshmallow;
-  if (!mm.active) return false;
-  mm.vy += 0.15 * dt * 60;
-  mm.y += mm.vy * dt;
-  if (mm.y > 0.9) {
-    spill(state);
-    return true;
-  }
-  const mugXPositions = [0.25, 0.5, 0.75];
-  const mugCatchWindow = 0.1;
-  for (let i = 0; i < MUG_COUNT; i++) {
-    if (!state.mugs[i]) {
-      const mugX = mugXPositions[i];
-      if (mm.y > 0.65 && mm.y < 0.7 && Math.abs(mm.x - mugX) < mugCatchWindow) {
-        catchMarshmallow(state, i);
-        return true;
-      }
+  const dir = Math.sign(direction) || 0;
+  if (dir === 0) return false;
+  state.time = time;
+  state.gerald.wobble = clamp(state.gerald.wobble + dir * 2, -MAX_WOBBLE, MAX_WOBBLE);
+  state.gerald.lastNudge = time;
+  state.towerTilt = clamp(state.towerTilt + dir * 1.5, -10, 10);
+
+  let tipped = false;
+  if (!state.falling && Math.abs(state.towerTilt) >= TIP_THRESHOLD) {
+    tipped = tipTower(state);
+    if (tipped) {
+      state.towerTilt *= 0.5;
     }
   }
-  return false;
+  if (state.falling) {
+    state.falling.x += dir * NUDGE_FORCE;
+    state.falling.vy -= 1.2;
+  }
+  return tipped;
 }
 
-export function catchMarshmallow(state, mugIndex) {
+function tipTower(state) {
+  if (state.tower.length === 0) return false;
+  const m = state.tower.pop();
+  state.falling = { x: m.x, y: m.y, vy: 0 };
+  return true;
+}
+
+export function update(state, dt = 1) {
   if (state.phase !== 'playing') return;
-  state.mugs[mugIndex] = true;
-  state.marshmallow.active = false;
-  state.lastMugServed = mugIndex;
-  const remaining = state.mugs.filter(filled => !filled).length;
-  if (remaining === 0) {
-    state.phase = 'won';
-    state.jointJar += 10;
-  } else {
-    resetMarshmallow(state);
+  state.time += dt;
+  if (!state.falling) {
+    state.towerTilt *= 0.95;
+    return;
+  }
+  const m = state.falling;
+  m.vy += GRAVITY * dt;
+  m.y += m.vy * dt;
+
+  if (m.x - state.radius < 0) m.x = state.radius;
+  if (m.x + state.radius > state.width) m.x = state.width - state.radius;
+
+  const mug = state.mug;
+  const mugTop = mug.y - mug.h / 2;
+  if (m.y + state.radius >= mugTop && m.y - state.radius <= mugTop + CATCH_WINDOW) {
+    if (Math.abs(m.x - mug.x) < mug.w / 2) {
+      catchMarshmallow(state);
+    } else {
+      spillMarshmallow(state);
+    }
+  } else if (m.y - state.radius > state.height) {
+    spillMarshmallow(state);
   }
 }
 
-export function spill(state) {
-  if (state.phase !== 'playing') return;
+function catchMarshmallow(state) {
+  if (!state.falling) return;
+  state.falling = null;
+  state.catches += 1;
+  if (state.tower.length === 0 && state.catches + state.spills === state.totalMarshmallows) {
+    state.phase = 'won';
+  } else {
+    state.phase = 'caught';
+  }
+}
+
+function spillMarshmallow(state) {
+  if (!state.falling) return;
+  state.falling = null;
+  state.spills += 1;
   state.incidents.push({
-    id: state.incidents.length + 1,
-    description: 'Spill',
-    sorries: 'Unnecessary',
+    id: state.nextIncidentId,
+    name: `Incident ${state.nextIncidentId}: ${INCIDENT_NAMES[(state.nextIncidentId - 1) % INCIDENT_NAMES.length]}`,
+    unnecessarySorries: Math.abs(Math.round(state.gerald.wobble)),
+    time: state.time,
   });
-  state.jointJar -= 2;
-  resetMarshmallow(state);
+  state.nextIncidentId += 1;
+  if (state.tower.length === 0 && state.catches + state.spills === state.totalMarshmallows) {
+    state.phase = 'lost';
+  } else {
+    state.phase = 'spilled';
+  }
 }
 
-function resetMarshmallow(state) {
-  state.marshmallow.x = 0.5;
-  state.marshmallow.y = 0;
-  state.marshmallow.vy = 0;
-  state.marshmallow.active = true;
-}
-
-export function startNewNight(state) {
-  Object.assign(state, createInitialState());
+export function resetRound(state) {
+  if (state.falling || state.phase === 'won' || state.phase === 'lost') return false;
+  state.phase = 'playing';
+  state.towerTilt = 0;
+  return true;
 }
