@@ -19,14 +19,28 @@
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
   const msgEl = document.getElementById('msg');
-  let w, h;
+  let w = window.innerWidth;
+  let h = window.innerHeight;
   let geraldScale = 1;
   function resize(){
+    const prevW = w, prevH = h;
     w = canvas.width = window.innerWidth;
     h = canvas.height = window.innerHeight;
     geraldScale = Math.max(0.5, Math.min(1.5, Math.min(w, h) / 600));
+    const sx = prevW ? w / prevW : 1;
+    const sy = prevH ? h / prevH : 1;
+    gerald.baseX *= sx;
+    gerald.y *= sy;
+    mm.x *= sx;
+    mm.y *= sy;
+    mm.radius = Math.min(w * 0.04, 28);
+    mug.x *= sx;
+    mug.y *= sy;
+    mug.w = Math.min(w * 0.25, 140);
+    mug.h = Math.min(h * 0.12, 70);
+    mm.x = Math.max(mm.radius, Math.min(w - mm.radius, mm.x));
+    mm.y = Math.max(mm.radius, Math.min(h - mm.radius, mm.y));
   }
-  resize();
   window.addEventListener('resize', resize);
 
   if (!ctx.roundRect) {
@@ -88,6 +102,8 @@
     w: Math.min(w*0.25, 140),
     h: Math.min(h*0.12, 70),
   };
+
+  resize();
 
   function resetMarshmallow(){
     mm.x = w/2;
