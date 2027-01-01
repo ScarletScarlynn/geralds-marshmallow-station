@@ -1,0 +1,473 @@
+<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'; img-src data:; media-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<html lang='en'>
+<head><script type="importmap">{"imports":{"project:src/rules.js":"data:text/javascript;base64,ZXhwb3J0IGNvbnN0IFRJUF9USFJFU0hPTEQgPSA2OwpleHBvcnQgY29uc3QgR1JBVklUWSA9IDQwOwpleHBvcnQgY29uc3QgTlVER0VfRk9SQ0UgPSA4OwpleHBvcnQgY29uc3QgQ0FUQ0hfV0lORE9XID0gMzA7CmV4cG9ydCBjb25zdCBNQVhfV09CQkxFID0gMTI7Cgpjb25zdCBJTkNJREVOVF9OQU1FUyA9IFsKICAnVGhlIEdyZWF0IENvY29hIFNwbGFzaCcsCiAgJ1RoZSBHcmF2aXR5IEJldHJheWFsJywKICAnVGhlIFNpZGUtRXllIG9mIHRoZSBCdXRsZXInLAogICdUaGUgT3ZlcmJvYXJkIE1hcnNobWFsbG93JywKICAnVGhlIFRyYXkgVXByaXNpbmcnLAogICdUaGUgU29nZ3kgQXBvbG9neScKXTsKCmZ1bmN0aW9uIGNsYW1wKHZhbHVlLCBtaW4sIG1heCkgewogIHJldHVybiBNYXRoLm1heChtaW4sIE1hdGgubWluKG1heCwgdmFsdWUpKTsKfQoKZXhwb3J0IGZ1bmN0aW9uIGNyZWF0ZUdhbWVTdGF0ZSh3aWR0aCwgaGVpZ2h0KSB7CiAgY29uc3QgcmFkaXVzID0gTWF0aC5taW4od2lkdGggKiAwLjA0LCAyOCk7CiAgY29uc3QgbXVnVyA9IE1hdGgubWluKHdpZHRoICogMC4yNSwgMTQwKTsKICBjb25zdCBtdWdIID0gTWF0aC5taW4oaGVpZ2h0ICogMC4xMiwgNzApOwogIGNvbnN0IG11Z1ggPSB3aWR0aCAvIDI7CiAgY29uc3QgbXVnWSA9IGhlaWdodCAqIDAuNzU7CiAgY29uc3QgdG93ZXIgPSBbXTsKICBmb3IgKGxldCBpID0gMDsgaSA8IDM7IGkrKykgewogICAgdG93ZXIucHVzaCh7CiAgICAgIHg6IG11Z1gsCiAgICAgIHk6IG11Z1kgLSBtdWdIIC8gMiAtIHJhZGl1cyAqIDEuNSAtIGkgKiByYWRpdXMgKiAxLjUsCiAgICB9KTsKICB9CiAgcmV0dXJuIHsKICAgIHdpZHRoLAogICAgaGVpZ2h0LAogICAgcmFkaXVzLAogICAgZ2VyYWxkOiB7IHg6IHdpZHRoIC8gMiwgeTogaGVpZ2h0ICogMC4yLCB3b2JibGU6IDAsIGxhc3ROdWRnZTogMCB9LAogICAgdG93ZXJUaWx0OiAwLAogICAgdG93ZXIsCiAgICB0b3RhbE1hcnNobWFsbG93czogdG93ZXIubGVuZ3RoLAogICAgZmFsbGluZzogbnVsbCwKICAgIG11ZzogeyB4OiBtdWdYLCB5OiBtdWdZLCB3OiBtdWdXLCBoOiBtdWdIIH0sCiAgICBpbmNpZGVudHM6IFtdLAogICAgY2F0Y2hlczogMCwKICAgIHNwaWxsczogMCwKICAgIHBoYXNlOiAncGxheWluZycsCiAgICB0aW1lOiAwLAogICAgbmV4dEluY2lkZW50SWQ6IDEsCiAgfTsKfQoKZXhwb3J0IGZ1bmN0aW9uIG51ZGdlKHN0YXRlLCBkaXJlY3Rpb24sIHRpbWUgPSBzdGF0ZS50aW1lKSB7CiAgaWYgKHN0YXRlLnBoYXNlICE9PSAncGxheWluZycpIHJldHVybiBmYWxzZTsKICBjb25zdCBkaXIgPSBNYXRoLnNpZ24oZGlyZWN0aW9uKSB8fCAwOwogIGlmIChkaXIgPT09IDApIHJldHVybiBmYWxzZTsKICBzdGF0ZS50aW1lID0gdGltZTsKICBzdGF0ZS5nZXJhbGQud29iYmxlID0gY2xhbXAoc3RhdGUuZ2VyYWxkLndvYmJsZSArIGRpciAqIDIsIC1NQVhfV09CQkxFLCBNQVhfV09CQkxFKTsKICBzdGF0ZS5nZXJhbGQubGFzdE51ZGdlID0gdGltZTsKICBzdGF0ZS50b3dlclRpbHQgPSBjbGFtcChzdGF0ZS50b3dlclRpbHQgKyBkaXIgKiAxLjUsIC0xMCwgMTApOwoKICBsZXQgdGlwcGVkID0gZmFsc2U7CiAgaWYgKCFzdGF0ZS5mYWxsaW5nICYmIE1hdGguYWJzKHN0YXRlLnRvd2VyVGlsdCkgPj0gVElQX1RIUkVTSE9MRCkgewogICAgdGlwcGVkID0gdGlwVG93ZXIoc3RhdGUpOwogICAgaWYgKHRpcHBlZCkgewogICAgICBzdGF0ZS50b3dlclRpbHQgKj0gMC41OwogICAgfQogIH0KICBpZiAoc3RhdGUuZmFsbGluZykgewogICAgc3RhdGUuZmFsbGluZy54ICs9IGRpciAqIE5VREdFX0ZPUkNFOwogICAgc3RhdGUuZmFsbGluZy52eSAtPSAxLjI7CiAgfQogIHJldHVybiB0aXBwZWQ7Cn0KCmZ1bmN0aW9uIHRpcFRvd2VyKHN0YXRlKSB7CiAgaWYgKHN0YXRlLnRvd2VyLmxlbmd0aCA9PT0gMCkgcmV0dXJuIGZhbHNlOwogIGNvbnN0IG0gPSBzdGF0ZS50b3dlci5wb3AoKTsKICBzdGF0ZS5mYWxsaW5nID0geyB4OiBtLngsIHk6IG0ueSwgdnk6IDAgfTsKICByZXR1cm4gdHJ1ZTsKfQoKZXhwb3J0IGZ1bmN0aW9uIHVwZGF0ZShzdGF0ZSwgZHQgPSAxKSB7CiAgaWYgKHN0YXRlLnBoYXNlICE9PSAncGxheWluZycpIHJldHVybjsKICBzdGF0ZS50aW1lICs9IGR0OwogIGlmICghc3RhdGUuZmFsbGluZykgewogICAgc3RhdGUudG93ZXJUaWx0ICo9IDAuOTU7CiAgICBpZiAoc3RhdGUudGltZSAtIHN0YXRlLmdlcmFsZC5sYXN0TnVkZ2UgPiAwLjMpIHsKICAgICAgc3RhdGUuZ2VyYWxkLndvYmJsZSAqPSAwLjk1OwogICAgfQogICAgcmV0dXJuOwogIH0KICBjb25zdCBtID0gc3RhdGUuZmFsbGluZzsKICBtLnZ5ICs9IEdSQVZJVFkgKiBkdDsKICBtLnkgKz0gbS52eSAqIGR0OwoKICBpZiAobS54IC0gc3RhdGUucmFkaXVzIDwgMCkgbS54ID0gc3RhdGUucmFkaXVzOwogIGlmIChtLnggKyBzdGF0ZS5yYWRpdXMgPiBzdGF0ZS53aWR0aCkgbS54ID0gc3RhdGUud2lkdGggLSBzdGF0ZS5yYWRpdXM7CgogIGlmIChzdGF0ZS50aW1lIC0gc3RhdGUuZ2VyYWxkLmxhc3ROdWRnZSA+IDAuMykgewogICAgc3RhdGUuZ2VyYWxkLndvYmJsZSAqPSAwLjk1OwogIH0KCiAgY29uc3QgbXVnID0gc3RhdGUubXVnOwogIGNvbnN0IG11Z1RvcCA9IG11Zy55IC0gbXVnLmggLyAyOwogIGlmIChtLnkgKyBzdGF0ZS5yYWRpdXMgPj0gbXVnVG9wICYmIG0ueSAtIHN0YXRlLnJhZGl1cyA8PSBtdWdUb3AgKyBDQVRDSF9XSU5ET1cpIHsKICAgIGlmIChNYXRoLmFicyhtLnggLSBtdWcueCkgPCBtdWcudyAvIDIpIHsKICAgICAgY2F0Y2hNYXJzaG1hbGxvdyhzdGF0ZSk7CiAgICB9IGVsc2UgewogICAgICBzcGlsbE1hcnNobWFsbG93KHN0YXRlKTsKICAgIH0KICB9IGVsc2UgaWYgKG0ueSAtIHN0YXRlLnJhZGl1cyA+IHN0YXRlLmhlaWdodCkgewogICAgc3BpbGxNYXJzaG1hbGxvdyhzdGF0ZSk7CiAgfQp9CgpmdW5jdGlvbiBjYXRjaE1hcnNobWFsbG93KHN0YXRlKSB7CiAgaWYgKCFzdGF0ZS5mYWxsaW5nKSByZXR1cm47CiAgc3RhdGUuZmFsbGluZyA9IG51bGw7CiAgc3RhdGUuY2F0Y2hlcyArPSAxOwogIGlmIChzdGF0ZS50b3dlci5sZW5ndGggPT09IDAgJiYgc3RhdGUuY2F0Y2hlcyArIHN0YXRlLnNwaWxscyA9PT0gc3RhdGUudG90YWxNYXJzaG1hbGxvd3MpIHsKICAgIHN0YXRlLnBoYXNlID0gJ3dvbic7CiAgfSBlbHNlIHsKICAgIHN0YXRlLnBoYXNlID0gJ2NhdWdodCc7CiAgfQp9CgpmdW5jdGlvbiBzcGlsbE1hcnNobWFsbG93KHN0YXRlKSB7CiAgaWYgKCFzdGF0ZS5mYWxsaW5nKSByZXR1cm47CiAgc3RhdGUuZmFsbGluZyA9IG51bGw7CiAgc3RhdGUuc3BpbGxzICs9IDE7CiAgc3RhdGUuaW5jaWRlbnRzLnB1c2goewogICAgaWQ6IHN0YXRlLm5leHRJbmNpZGVudElkLAogICAgbmFtZTogYEluY2lkZW50ICR7c3RhdGUubmV4dEluY2lkZW50SWR9OiAke0lOQ0lERU5UX05BTUVTWyhzdGF0ZS5uZXh0SW5jaWRlbnRJZCAtIDEpICUgSU5DSURFTlRfTkFNRVMubGVuZ3RoXX1gLAogICAgdW5uZWNlc3NhcnlTb3JyaWVzOiBNYXRoLmFicyhNYXRoLnJvdW5kKHN0YXRlLmdlcmFsZC53b2JibGUpKSwKICAgIHRpbWU6IHN0YXRlLnRpbWUsCiAgfSk7CiAgc3RhdGUubmV4dEluY2lkZW50SWQgKz0gMTsKICBpZiAoc3RhdGUudG93ZXIubGVuZ3RoID09PSAwICYmIHN0YXRlLmNhdGNoZXMgKyBzdGF0ZS5zcGlsbHMgPT09IHN0YXRlLnRvdGFsTWFyc2htYWxsb3dzKSB7CiAgICBzdGF0ZS5waGFzZSA9ICdsb3N0JzsKICB9IGVsc2UgewogICAgc3RhdGUucGhhc2UgPSAnc3BpbGxlZCc7CiAgfQp9CgpleHBvcnQgZnVuY3Rpb24gcmVzZXRSb3VuZChzdGF0ZSkgewogIGlmIChzdGF0ZS5mYWxsaW5nIHx8IHN0YXRlLnBoYXNlID09PSAnd29uJyB8fCBzdGF0ZS5waGFzZSA9PT0gJ2xvc3QnKSByZXR1cm4gZmFsc2U7CiAgc3RhdGUucGhhc2UgPSAncGxheWluZyc7CiAgc3RhdGUudG93ZXJUaWx0ID0gMDsKICByZXR1cm4gdHJ1ZTsKfQoKZXhwb3J0IGZ1bmN0aW9uIGJ1aWxkQ2xvc2luZ0xvZyhzdGF0ZSkgewogIGNvbnN0IGxpbmVzID0gWwogICAgJ1RoZSBzdG9ybSBzZXR0bGVzIG92ZXIgdGhlIG1hcnNobWFsbG93IHN0YXRpb24uJywKICAgICdHZXJhbGQgc3RyYWlnaHRlbnMgaGlzIGFwcm9uIGFuZCBvZmZlcnMgYSBzbG93LCBkaWduaXR5LXJlc3RvcmluZyBib3cuJywKICAgICdUaGUgbWFyc2htYWxsb3cgZ3JhdmV5YXJkIG9ic2VydmVzIGEgbW9tZW50IG9mIHNpbGVuY2UuJywKICBdOwogIGxpbmVzLnB1c2goYE1hcnNobWFsbG93cyBzZXJ2ZWQ6ICR7c3RhdGUuY2F0Y2hlc30uIFNwaWxsczogJHtzdGF0ZS5zcGlsbHN9LiBJbmNpZGVudHMgbG9nZ2VkOiAke3N0YXRlLmluY2lkZW50cy5sZW5ndGh9LmApOwogIGlmIChzdGF0ZS5pbmNpZGVudHMubGVuZ3RoID4gMCkgewogICAgbGluZXMucHVzaCgnSW5jaWRlbnQgbG9nOicpOwogIH0KICBmb3IgKGNvbnN0IGluY2lkZW50IG9mIHN0YXRlLmluY2lkZW50cykgewogICAgbGluZXMucHVzaChgICAke2luY2lkZW50Lm5hbWV9IOKAlCAke2luY2lkZW50LnVubmVjZXNzYXJ5U29ycmllc30gdW5uZWNlc3Nhcnkgc29ycmllcy5gKTsKICB9CiAgaWYgKHN0YXRlLnBoYXNlID09PSAnd29uJykgewogICAgbGluZXMucHVzaCgnVGhlIGZpbmFsIG11ZyBpcyBzZXJ2ZWQsIGFuZCB0aGUgY29jb2EgaXMgYXQgcGVhY2UuJyk7CiAgfSBlbHNlIGlmIChzdGF0ZS5waGFzZSA9PT0gJ2xvc3QnKSB7CiAgICBsaW5lcy5wdXNoKCdUaGUgc3RhdGlvbiBoYXMgZ29uZSBkYXJrLCBidXQgdGhlIGdyYXZleWFyZCB3aWxsIGJlIHJlbWVtYmVyZWQuJyk7CiAgfQogIHJldHVybiBsaW5lczsKfQoKZXhwb3J0IGZ1bmN0aW9uIGJ1aWxkSmFyUmVwb3J0KHN0YXRlKSB7CiAgY29uc3QgZWFybmVkID0gc3RhdGUuY2F0Y2hlcyAqIDI7CiAgY29uc3QgY29zdHMgPSBzdGF0ZS5zcGlsbHMgKiAxOwogIGNvbnN0IG5ldENyZWRpdHMgPSBNYXRoLm1heCgwLCBlYXJuZWQgLSBjb3N0cyk7CiAgcmV0dXJuIHsKICAgIGNhdGNoZXM6IHN0YXRlLmNhdGNoZXMsCiAgICBzcGlsbHM6IHN0YXRlLnNwaWxscywKICAgIGVhcm5lZENyZWRpdHM6IGVhcm5lZCwKICAgIGNsZWFudXBDb3N0czogY29zdHMsCiAgICBuZXRDcmVkaXRzLAogICAgdGV4dDogYEpvaW50IGphciByZXBvcnQ6ICR7c3RhdGUuY2F0Y2hlc30gY2F0Y2hlcyBwdXQgJHtlYXJuZWR9IGNyZWRpdHMgaW4sICR7c3RhdGUuc3BpbGxzfSBzcGlsbHMgdG9vayAke2Nvc3RzfSBjbGVhbnVwIGNyZWRpdHMgb3V0LiBOZXQgZm9yIHRoZSBibGFua2V0IGZ1bmQ6ICR7bmV0Q3JlZGl0c30gY3JlZGl0cy5gCiAgfTsKfQo="}}</script>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0, user-scalable=no'>
+<title>Gerald's Marshmallow Station</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;background:#1e1a24;overflow:hidden;font-family:system-ui;}
+  canvas{display:block;width:100vw;height:100vh;touch-action:none;}
+  #msg{position:fixed;left:50%;bottom:2%;transform:translateX(-50%);color:#f3d7b3;font-size:1rem;pointer-events:none;text-align:center;z-index:5;}
+  #ending{display:none;position:fixed;inset:0;background:rgba(20,15,25,0.94);color:#f3d7b3;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem;overflow:auto;z-index:10;text-align:center;}
+  #ending h2{margin:0 0 1rem;font-size:1.8rem;}
+  #ending p{margin:0.4rem 0;max-width:36rem;line-height:1.5;}
+  #restartBtn{margin-top:1.2rem;padding:0.8rem 1.6rem;font-size:1.1rem;background:#d9a441;color:#1e1a24;border:none;border-radius:2rem;cursor:pointer;}
+</style>
+</head>
+<body>
+<canvas id='game'></canvas>
+<div id='msg'>Tap left/right or arrow keys to nudge Gerald's marshmallow into the mug</div>
+<div id='ending'></div>
+<script type="module">
+import {
+  createGameState,
+  nudge as rulesNudge,
+  update as rulesUpdate,
+  resetRound,
+  buildClosingLog,
+  buildJarReport
+} from 'project:src/rules.js';
+
+(() => {
+  'use strict';
+
+  const WORLD_W = 800;
+  const WORLD_H = 600;
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const msgEl = document.getElementById('msg');
+  const endingEl = document.getElementById('ending');
+
+  let state = createGameState(WORLD_W, WORLD_H);
+  let scale = 1;
+  let offsetX = 0;
+  let offsetY = 0;
+  let lastTime = performance.now();
+  let terminateTimer = null;
+  let caughtSpilledTimer = null;
+  let endingStarted = false;
+  let endingFadeStart = 0;
+
+  const RAINDROP_COUNT = 120;
+  let raindrops = [];
+  function initRain() {
+    raindrops = [];
+    for (let i = 0; i < RAINDROP_COUNT; i++) {
+      raindrops.push({
+        x: Math.random() * WORLD_W,
+        y: Math.random() * WORLD_H,
+        speed: 3 + Math.random() * 5,
+        length: 8 + Math.random() * 12,
+      });
+    }
+  }
+  initRain();
+
+  function computeTransform() {
+    scale = Math.min(canvas.width / WORLD_W, canvas.height / WORLD_H);
+    offsetX = (canvas.width - WORLD_W * scale) / 2;
+    offsetY = (canvas.height - WORLD_H * scale) / 2;
+  }
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    computeTransform();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  if (!ctx.roundRect) {
+    ctx.roundRect = function(x, y, width, height, radius) {
+      const r = Math.min(radius, width / 2, height / 2);
+      this.moveTo(x + r, y);
+      this.lineTo(x + width - r, y);
+      this.arcTo(x + width, y, x + width, y + r, r);
+      this.lineTo(x + width, y + height - r);
+      this.arcTo(x + width, y + height, x + width - r, y + height, r);
+      this.lineTo(x + r, y + height);
+      this.arcTo(x, y + height, x, y + height - r, r);
+      this.lineTo(x, y + r);
+      this.arcTo(x, y, x + r, y, r);
+      return this;
+    };
+  }
+
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx) {
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      } catch(e) {}
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function blip(freq=440, dur=0.05, type='square', vol=0.2) {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(freq * 1.5, audioCtx.currentTime + dur);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  }
+
+  function speakLine(line) {
+    try {
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(line);
+        utterance.rate = 0.95;
+        utterance.pitch = 0.8;
+        speechSynthesis.speak(utterance);
+      }
+    } catch(e) {}
+  }
+
+  function setMessage(text) {
+    msgEl.textContent = text;
+  }
+
+  function nudgeDirection(dir, amount = 1) {
+    if (state.phase !== 'playing') return;
+    ensureAudio();
+    const tipped = rulesNudge(state, dir, performance.now() / 1000);
+    if (tipped) {
+      blip(650, 0.04, 'square', 0.15);
+      setMessage('The tower shudders. A marshmallow is loose!');
+    } else {
+      blip(720, 0.03, 'square', 0.08);
+    }
+  }
+
+  function handleCaughtOrSpilled(phase) {
+    if (phase === 'caught') {
+      setMessage('Caught! Gerald bows. Poke to tip the next one.');
+      blip(880, 0.09, 'sine', 0.25);
+    } else if (phase === 'spilled') {
+      setMessage('Spill! The butler silently judges. Incident logged.');
+      blip(180, 0.2, 'sawtooth', 0.2);
+    }
+    if (caughtSpilledTimer) clearTimeout(caughtSpilledTimer);
+    caughtSpilledTimer = setTimeout(() => {
+      if (state.phase === 'caught' || state.phase === 'spilled') {
+        resetRound(state);
+        setMessage('Tap left/right or arrow keys to nudge the next one.');
+      }
+      caughtSpilledTimer = null;
+    }, 800);
+  }
+
+  function startEnding() {
+    if (endingStarted) return;
+    endingStarted = true;
+
+    const closingLines = buildClosingLog(state);
+    const jarReport = buildJarReport(state);
+    const allLines = closingLines.concat([jarReport.text]);
+
+    endingEl.style.display = 'flex';
+    const linesHtml = closingLines.map(escapeHtml).join('<br>');
+    const jarHtml = escapeHtml(jarReport.text);
+    endingEl.innerHTML = `
+      <h2>The storm settles over Gerald's station</h2>
+      <p>${linesHtml}</p>
+      <p>${jarHtml}</p>
+      <button id='restartBtn'>Start the night over</button>
+    `;
+
+    document.getElementById('restartBtn').addEventListener('click', () => {
+      state = createGameState(WORLD_W, WORLD_H);
+      endingStarted = false;
+      endingEl.style.display = 'none';
+      setMessage('Tap left/right or arrow keys to nudge Gerald\'s marshmallow into the mug');
+    });
+
+    // Read the closing log aloud, one line at a time.
+    let lineIndex = 0;
+    function speakNext() {
+      if (lineIndex < closingLines.length) {
+        speakLine(closingLines[lineIndex]);
+        lineIndex++;
+        setTimeout(speakNext, 2800);
+      }
+    }
+    speakNext();
+  }
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function updateAndRender(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    const prevPhase = state.phase;
+    rulesUpdate(state, dt);
+
+    if (state.phase !== prevPhase) {
+      if (state.phase === 'caught' || state.phase === 'spilled') {
+        handleCaughtOrSpilled(state.phase);
+      } else if (state.phase === 'won' || state.phase === 'lost') {
+        setMessage(state.phase === 'won' ? 'The final mug is served! The storm winds down...' : 'The station goes dark...');
+        if (state.phase === 'won') blip(1000, 0.3, 'sine', 0.3);
+        else blip(120, 0.4, 'sawtooth', 0.2);
+        endingFadeStart = performance.now();
+        if (terminateTimer) clearTimeout(terminateTimer);
+        terminateTimer = setTimeout(() => {
+          startEnding();
+          terminateTimer = null;
+        }, 1500);
+      }
+    }
+
+    drawWorld();
+    requestAnimationFrame(updateAndRender);
+  }
+
+  function drawWorld() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    grad.addColorStop(0, '#2a2433');
+    grad.addColorStop(1, '#1a1622');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.save();
+    ctx.translate(offsetX, offsetY);
+    ctx.scale(scale, scale);
+
+    drawRain();
+    drawGerald();
+    drawTower();
+    drawMugs();
+    drawFallingMarshmallow();
+
+    ctx.restore();
+  }
+
+  function drawGerald() {
+    const g = state.gerald;
+    const cx = g.x + Math.sin(performance.now() / 400) * 2 + g.wobble;
+    const cy = g.y + Math.abs(Math.sin(performance.now() / 300)) * 3;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(1, 1);
+    ctx.rotate(Math.sin(performance.now() / 300) * 0.05 + g.wobble * 0.01);
+
+    ctx.fillStyle = '#4b3a52';
+    ctx.beginPath();
+    ctx.roundRect(-30, -40, 60, 80, 12);
+    ctx.fill();
+
+    ctx.fillStyle = '#d9a441';
+    ctx.beginPath();
+    ctx.arc(-8, 2, 6, 0, Math.PI * 2);
+    ctx.arc(8, 2, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(-4, -2, 8, 4);
+
+    ctx.fillStyle = '#d8c3a5';
+    ctx.beginPath();
+    ctx.arc(0, -52, 26, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#2d2733';
+    ctx.fillRect(-22, -80, 44, 10);
+    ctx.fillRect(-12, -100, 24, 20);
+
+    ctx.fillStyle = '#1e1a24';
+    ctx.beginPath();
+    ctx.arc(-10, -55, 3, 0, Math.PI * 2);
+    ctx.arc(10, -55, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#1e1a24';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-12, -46);
+    ctx.quadraticCurveTo(0, -42, 12, -46);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawTower() {
+    for (const m of state.tower) {
+      drawMarshmallowShape(m.x, m.y, state.radius);
+    }
+  }
+
+  function drawFallingMarshmallow() {
+    if (state.falling) {
+      drawMarshmallowShape(state.falling.x, state.falling.y, state.radius);
+    }
+  }
+
+  function drawMarshmallowShape(x, y, r) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.sin(performance.now() / 200) * 0.05);
+    ctx.fillStyle = '#f5ead4';
+    ctx.beginPath();
+    ctx.roundRect(-r, -r * 0.7, r * 2, r * 1.4, 4);
+    ctx.fill();
+    ctx.fillStyle = '#1e1a24';
+    ctx.beginPath();
+    ctx.arc(-r * 0.3, -r * 0.1, r * 0.12, 0, Math.PI * 2);
+    ctx.arc(r * 0.3, -r * 0.1, r * 0.12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#1e1a24';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.3, r * 0.25);
+    ctx.quadraticCurveTo(0, r * 0.4, r * 0.3, r * 0.25);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawMugAt(mx, my, mw, mh) {
+    ctx.save();
+    ctx.translate(mx, my);
+    ctx.strokeStyle = '#5a4d63';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.arc(mw / 2, 0, mw * 0.35, -Math.PI / 2, Math.PI / 2);
+    ctx.stroke();
+    ctx.fillStyle = '#7a6c85';
+    ctx.beginPath();
+    ctx.roundRect(-mw / 2, -mh / 2, mw, mh, 8);
+    ctx.fill();
+    ctx.fillStyle = '#3e2a1e';
+    ctx.beginPath();
+    ctx.roundRect(-mw / 2 + 6, -mh / 2 + 4, mw - 12, mh - 8, 5);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawMugs() {
+    const mug = state.mug;
+    const offsets = [-160, 0, 160];
+    for (const off of offsets) {
+      drawMugAt(mug.x + off, mug.y, mug.w, mug.h);
+    }
+  }
+
+  function getRainIntensity() {
+    if (state.phase === 'playing') return 1;
+    if (state.phase === 'won' || state.phase === 'lost') {
+      const elapsed = performance.now() - endingFadeStart;
+      return Math.max(0, 1 - elapsed / 2000);
+    }
+    return 1;
+  }
+
+  function drawRain() {
+    const intensity = getRainIntensity();
+    if (intensity <= 0) return;
+    ctx.strokeStyle = '#a5b3c9';
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = intensity * 0.35;
+    ctx.beginPath();
+    for (const drop of raindrops) {
+      ctx.moveTo(drop.x, drop.y);
+      ctx.lineTo(drop.x, drop.y + drop.length);
+      drop.y += drop.speed * 0.05 * (intensity * 0.5 + 0.5);
+      if (drop.y > WORLD_H) {
+        drop.y = -drop.length;
+        drop.x = Math.random() * WORLD_W;
+      }
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  function toWorld(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const x = (clientX - rect.left - offsetX) / scale;
+    const y = (clientY - rect.top - offsetY) / scale;
+    return { x, y };
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+      nudgeDirection(-1);
+      e.preventDefault();
+    } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+      nudgeDirection(1);
+      e.preventDefault();
+    } else if (e.key === ' ') {
+      // Space does a neutral nudge (no direction) — just a poke.
+      nudgeDirection(0);
+      e.preventDefault();
+    }
+  });
+
+  let pointerActive = false;
+  let pointerDragged = false;
+  let lastClientX = 0;
+  let lastClientY = 0;
+  const DRAG_START = 6;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    ensureAudio();
+    pointerActive = true;
+    pointerDragged = false;
+    lastClientX = e.clientX;
+    lastClientY = e.clientY;
+    if (canvas.setPointerCapture) {
+      try { canvas.setPointerCapture(e.pointerId); } catch(err) {}
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!pointerActive) return;
+    const dx = e.clientX - lastClientX;
+    const dy = e.clientY - lastClientY;
+    if (Math.abs(dx) > DRAG_START || Math.abs(dy) > DRAG_START) {
+      pointerDragged = true;
+      if (Math.abs(dx) > 0) {
+        const amount = Math.min(Math.abs(dx) / 20, 1.5);
+        nudgeDirection(Math.sign(dx), amount);
+      }
+      lastClientX = e.clientX;
+      lastClientY = e.clientY;
+    }
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    if (!pointerActive) return;
+    pointerActive = false;
+    if (!pointerDragged) {
+      const world = toWorld(e.clientX, e.clientY);
+      if (world.x < WORLD_W / 2) nudgeDirection(-1);
+      else nudgeDirection(1);
+    }
+  });
+
+  canvas.addEventListener('pointercancel', () => {
+    pointerActive = false;
+    pointerDragged = false;
+  });
+
+  requestAnimationFrame((now) => {
+    lastTime = now;
+    updateAndRender(now);
+  });
+})();
+</script>
+</body>
+</html>
