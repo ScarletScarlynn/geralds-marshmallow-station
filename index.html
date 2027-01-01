@@ -135,7 +135,7 @@ function beginEnding(){
 
 function updateEndingDisplay(){
   if (endingStep === 1) {
-    endingContent.innerHTML = '<p>The storm winds down. Gerald straightens his bow tie and gives a deep, dignified bow.</p>';
+    endingContent.innerHTML = '<p>The storm winds down as the final mug is served. Gerald straightens his bow tie and gives a deep, dignified bow.</p>';
   } else if (endingStep === 2) {
     const spilled = state.incidents.length;
     endingContent.innerHTML = `<p>The marshmallow graveyard receives a moment of silence. ${spilled} marshmallow${spilled === 1 ? '' : 's'} lost in the line of duty.</p>`;
