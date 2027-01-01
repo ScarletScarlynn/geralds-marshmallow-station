@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGameState, nudge, update, resetRound, TIP_THRESHOLD, NUDGE_FORCE } from '../src/rules.js';
+import { createGameState, nudge, update, resetRound, buildClosingLog, buildJarReport, TIP_THRESHOLD, NUDGE_FORCE } from '../src/rules.js';
 
 test('nudges tip the tower and release the next marshmallow', () => {
   const state = createGameState(400, 600);
@@ -111,4 +111,38 @@ test('resetRound restarts round after non-terminal catch or spill', () => {
   state.phase = 'spilled';
   assert.equal(resetRound(state), true);
   assert.equal(state.phase, 'playing');
+});
+
+test('buildClosingLog includes Gerald bow, graveyard silence, and final mug line when won', () => {
+  const state = createGameState(400, 600);
+  state.phase = 'won';
+  state.catches = 3;
+  state.spills = 0;
+  state.incidents = [];
+  const lines = buildClosingLog(state);
+  assert.ok(lines.some(line => line.includes('Gerald')));
+  assert.ok(lines.some(line => line.includes('moment of silence')));
+  assert.ok(lines.some(line => line.includes('final mug is served')));
+});
+
+test('buildClosingLog includes incident log entries and lost line when lost', () => {
+  const state = createGameState(400, 600);
+  state.phase = 'lost';
+  state.catches = 0;
+  state.spills = 3;
+  state.incidents = [{ id: 1, name: 'Incident 1: The Great Cocoa Splash', unnecessarySorries: 2, time: 1 }];
+  const lines = buildClosingLog(state);
+  assert.ok(lines.some(line => line.includes('Incident 1:')));
+  assert.ok(lines.some(line => line.includes('station has gone dark')));
+});
+
+test('buildJarReport calculates credits and cleanup costs', () => {
+  const state = createGameState(400, 600);
+  state.catches = 2;
+  state.spills = 1;
+  const report = buildJarReport(state);
+  assert.equal(report.earnedCredits, 4);
+  assert.equal(report.cleanupCosts, 1);
+  assert.equal(report.netCredits, 3);
+  assert.match(report.text, /Net for the blanket fund: 3 credits/);
 });
