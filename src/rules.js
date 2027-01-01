@@ -1,7 +1,7 @@
 export const TIP_THRESHOLD = 6;
-export const GRAVITY = 0.08;
+export const GRAVITY = 40;
 export const NUDGE_FORCE = 8;
-export const CATCH_WINDOW = 22;
+export const CATCH_WINDOW = 30;
 export const MAX_WOBBLE = 12;
 
 const INCIDENT_NAMES = [
