@@ -37,6 +37,7 @@ export function createGameState(width, height) {
     gerald: { x: width / 2, y: height * 0.2, wobble: 0, lastNudge: 0 },
     towerTilt: 0,
     tower,
+    totalMarshmallows: tower.length,
     falling: null,
     mug: { x: mugX, y: mugY, w: mugW, h: mugH },
     incidents: [],
@@ -59,13 +60,14 @@ export function nudge(state, direction, time = state.time) {
 
   let tipped = false;
   if (!state.falling && Math.abs(state.towerTilt) >= TIP_THRESHOLD) {
-    tipTower(state);
-    tipped = true;
-    state.towerTilt *= 0.5;
+    tipped = tipTower(state);
+    if (tipped) {
+      state.towerTilt *= 0.5;
+    }
   }
   if (state.falling) {
     state.falling.x += dir * NUDGE_FORCE;
-    state.falling.vy = Math.min(state.falling.vy - 1.2, -1.2);
+    state.falling.vy -= 1.2;
   }
   return tipped;
 }
@@ -108,7 +110,11 @@ function catchMarshmallow(state) {
   if (!state.falling) return;
   state.falling = null;
   state.catches += 1;
-  state.phase = 'caught';
+  if (state.tower.length === 0 && state.catches + state.spills === state.totalMarshmallows) {
+    state.phase = 'won';
+  } else {
+    state.phase = 'caught';
+  }
 }
 
 function spillMarshmallow(state) {
@@ -122,11 +128,15 @@ function spillMarshmallow(state) {
     time: state.time,
   });
   state.nextIncidentId += 1;
-  state.phase = 'spilled';
+  if (state.tower.length === 0 && state.catches + state.spills === state.totalMarshmallows) {
+    state.phase = 'lost';
+  } else {
+    state.phase = 'spilled';
+  }
 }
 
 export function resetRound(state) {
-  if (state.falling) return false;
+  if (state.falling || state.phase === 'won' || state.phase === 'lost') return false;
   state.phase = 'playing';
   state.towerTilt = 0;
   return true;
