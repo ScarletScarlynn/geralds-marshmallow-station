@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGameState, nudge, update, resetRound, TIP_THRESHOLD, NUDGE_FORCE } from '../src/rules.js';
+import { createGameState, nudge, update, resetRound, buildClosingLog, buildJarReport, TIP_THRESHOLD, NUDGE_FORCE } from '../src/rules.js';
 
 test('nudges tip the tower and release the next marshmallow', () => {
   const state = createGameState(400, 600);

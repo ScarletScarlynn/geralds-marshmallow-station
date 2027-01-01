@@ -1,7 +1,7 @@
 export const TIP_THRESHOLD = 6;
-export const GRAVITY = 0.15;
+export const GRAVITY = 0.08;
 export const NUDGE_FORCE = 8;
-export const CATCH_WINDOW = 10;
+export const CATCH_WINDOW = 22;
 export const MAX_WOBBLE = 12;
 
 const INCIDENT_NAMES = [
@@ -84,6 +84,9 @@ export function update(state, dt = 1) {
   state.time += dt;
   if (!state.falling) {
     state.towerTilt *= 0.95;
+    if (state.time - state.gerald.lastNudge > 0.3) {
+      state.gerald.wobble *= 0.95;
+    }
     return;
   }
   const m = state.falling;
@@ -92,6 +95,10 @@ export function update(state, dt = 1) {
 
   if (m.x - state.radius < 0) m.x = state.radius;
   if (m.x + state.radius > state.width) m.x = state.width - state.radius;
+
+  if (state.time - state.gerald.lastNudge > 0.3) {
+    state.gerald.wobble *= 0.95;
+  }
 
   const mug = state.mug;
   const mugTop = mug.y - mug.h / 2;
@@ -140,4 +147,39 @@ export function resetRound(state) {
   state.phase = 'playing';
   state.towerTilt = 0;
   return true;
+}
+
+export function buildClosingLog(state) {
+  const lines = [
+    'The storm settles over the marshmallow station.',
+    'Gerald straightens his apron and offers a slow, dignity-restoring bow.',
+    'The marshmallow graveyard observes a moment of silence.',
+  ];
+  lines.push(`Marshmallows served: ${state.catches}. Spills: ${state.spills}. Incidents logged: ${state.incidents.length}.`);
+  if (state.incidents.length > 0) {
+    lines.push('Incident log:');
+  }
+  for (const incident of state.incidents) {
+    lines.push(`  ${incident.name} — ${incident.unnecessarySorries} unnecessary sorries.`);
+  }
+  if (state.phase === 'won') {
+    lines.push('The final mug is served, and the cocoa is at peace.');
+  } else if (state.phase === 'lost') {
+    lines.push('The station has gone dark, but the graveyard will be remembered.');
+  }
+  return lines;
+}
+
+export function buildJarReport(state) {
+  const earned = state.catches * 2;
+  const costs = state.spills * 1;
+  const netCredits = Math.max(0, earned - costs);
+  return {
+    catches: state.catches,
+    spills: state.spills,
+    earnedCredits: earned,
+    cleanupCosts: costs,
+    netCredits,
+    text: `Joint jar report: ${state.catches} catches put ${earned} credits in, ${state.spills} spills took ${costs} cleanup credits out. Net for the blanket fund: ${netCredits} credits.`
+  };
 }

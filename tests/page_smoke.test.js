@@ -11,4 +11,5 @@ test('index.html has the pokeable setup', () => {
   assert.match(html, /pointerdown/);
   assert.match(html, /keydown/);
   assert.doesNotMatch(html, /<script[^>]+src=["']https?:\/\//);
+  assert.match(html, /id=['"]restartBtn['"]|id=['"]ending['"]/);
 });
